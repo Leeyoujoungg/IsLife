@@ -1,0 +1,96 @@
+<!-- index는 제가 짜고 난 후 AI한테 물어보며 짰습니다 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Is Life?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        @import url('https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css');
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="gameContainer">
+
+    <div id="fadeOverlay"></div>
+
+    <!-- 타이틀 화면 -->
+    <div id="titleScreen">
+
+        <div class="title-stats">
+            <div class="stat">
+                <div class="stat-label"></div>
+                <div class="stat-value"></div>
+            </div>
+            <div class="stat center">
+                <div class="stat-label">DAY</div>
+                <div class="stat-value">D-2</div>
+            </div>
+            <div class="stat right">
+                <div class="stat-label"></div>
+                <div class="stat-value"></div>
+            </div>
+        </div>
+
+        <div class="title-content">
+            <h1 class="game-title">IS LIFE?</h1>
+            <p class="game-subtitle">벌어도 모이지 않는 세대</p>
+
+            <div class="controls-box">
+                <div class="controls-title">- HOW TO PLAY -</div>
+                <div class="controls-list">
+                    <span>← → / A D</span><span>이동</span>
+                    <span>SPACE</span><span>상호작용</span>
+                </div>
+            </div>
+
+            <p id="pressEnter">PRESS ENTER TO START</p>
+            <p class="insert-coin">YOUR EFFORT WILL NOT CHANGE THE RESULT</p>
+        </div>
+
+    </div>
+
+    <!-- 게임 씬 -->
+    <div id="gameScene">
+        <div id="bgLayer">
+            <div class="scene-bg" id="bg-monHome"></div>
+            <div class="scene-bg" id="bg-morningStreet"></div>
+            <div class="scene-bg" id="bg-office"></div>
+            <div class="scene-bg" id="bg-nightStreet"></div>
+            <div class="scene-bg" id="bg-nightHome"></div>
+        </div>
+        <div id="player" data-walking="false" data-dir="right"></div>
+        <div id="hud"><span id="dayText">월요일 아침 7:00</span></div>
+        <div id="hint"></div>
+        <div id="caption"></div>
+
+        <!-- 업무 타이핑 미니게임 UI -->
+        <div id="typingPanel">
+            <div class="typing-header">- WORK TERMINAL -</div>
+            <div class="typing-progress" id="typingProgress">0 / 5</div>
+            <div class="typing-word" id="typingWord"></div>
+            <div class="typing-hint">TYPE THE WORD</div>
+        </div>
+    </div>
+
+    <!-- 엔딩: 급여명세서(영수증) -->
+    <div id="endingPanel">
+        <div id="receiptCard">
+            <div class="receipt-row row-1"><span>+ 월급</span><span>2,400,000원</span></div>
+            <div class="receipt-row row-2"><span>- 세금</span><span>1,237,000원</span></div>
+            <div class="receipt-row row-3"><span>- 월세</span><span>800,000원</span></div>
+            <div class="receipt-row row-4"><span>- 보험료</span><span>235,000원</span></div>
+            <div class="receipt-row row-5"><span>- 통신비</span><span>70,000원</span></div>
+            <div class="receipt-row row-6"><span>- 전기세</span><span>45,000원</span></div>
+            <div class="receipt-row row-7"><span>- 온기 국밥</span><span>9,000원</span></div>
+            <div class="receipt-row row-8"><span>- 디어브레드</span><span>4,000원</span></div>
+            <div class="receipt-row row-9 balance"><span>잔액</span><span>0원</span></div>
+            <div class="receipt-row row-10 final"><span>파산하였습니다</span></div>
+        </div>
+    </div>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>

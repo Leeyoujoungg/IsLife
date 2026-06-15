@@ -1,0 +1,288 @@
+/*css는 AI가 전체적인 틀을 짜주고 조정은 제가 했습니다.*/
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    /* 구글 폰트 없어도 동작하게 fallback 먼저 */
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+}
+
+/* ── 게임 컨테이너 ── */
+#gameContainer {
+    --scale: 1;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center;
+    width: 1280px; height: 720px;
+    overflow: hidden;
+    background: #000;
+}
+
+/* ── 페이드 ── */
+#fadeOverlay {
+    position: absolute; inset: 0;
+    background: #000; opacity: 0;
+    pointer-events: none; z-index: 100;
+    transition: opacity 0.6s ease;
+}
+#fadeOverlay.dark { opacity: 1; pointer-events: all; }
+
+/* ══ 타이틀 화면 ══ */
+#titleScreen {
+    position: absolute; inset: 0; z-index: 50;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    background: #000;   /* 순수 검정 배경 */
+}
+
+/* 상단 스탯 */
+.title-stats {
+    position: absolute; top: 40px; left: 0; right: 0;
+    display: flex; justify-content: space-between;
+    padding: 0 60px;
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 12px; line-height: 2;
+    z-index: 1;
+}
+.stat-label { color: #aaaaaa; }
+.stat-value { color: #ffffff; }
+.stat.center { text-align: center; }
+.stat.right  { text-align: right; }
+
+/* 메인 콘텐츠 */
+.title-content { position: relative; text-align: center; z-index: 1; }
+
+/* 타이틀 텍스트 */
+.game-title {
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 88px;
+    color: #ffffff;
+    letter-spacing: 14px;
+    margin-bottom: 24px;
+    text-shadow: 4px 4px 0 #444;
+    animation: titleFlicker 5s steps(1) infinite;
+}
+@keyframes titleFlicker {
+    0%,91%,93%,95%,100% { opacity: 1; }
+    92%,94%              { opacity: 0.6; }
+}
+
+/* 부제목 */
+.game-subtitle {
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 12px; color: #cccccc;
+    letter-spacing: 4px; margin-bottom: 56px;
+}
+
+/* HOW TO PLAY 박스 */
+.controls-box {
+    display: inline-block;
+    border: 2px solid #ffffff;
+    padding: 28px 48px; margin-bottom: 56px;
+    text-align: left;
+}
+.controls-title {
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 11px; color: #ffffff;
+    text-align: center; margin-bottom: 24px; letter-spacing: 3px;
+}
+.controls-list {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px 48px;
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 11px;
+}
+.controls-list span:nth-child(odd)  { color: #ffffff; }
+.controls-list span:nth-child(even) { color: #aaaaaa; }
+
+/* PRESS ENTER */
+#pressEnter {
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 16px; color: #ffffff;
+    letter-spacing: 4px; margin-bottom: 20px;
+    animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0; }
+}
+
+/* 하단 문구 */
+.insert-coin {
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 9px; color: #777777; letter-spacing: 2px;
+}
+
+/* ══ 게임 씬 ══ */
+#gameScene { position: absolute; inset: 0; display: none; }
+
+#bgLayer { position: absolute; top: 0; left: 0; height: 720px; will-change: transform; }
+
+/* 씬 배경 - 이미지 경로는 전부 여기 CSS에서 관리, js는 .active 클래스만 토글 */
+.scene-bg {
+    position: absolute; top: 0; left: 0; height: 720px;
+    background-repeat: no-repeat;
+    background-position: left top;
+    background-size: auto 720px;
+    image-rendering: pixelated;
+    display: none;
+}
+.scene-bg.active { display: block; }
+
+#bg-monHome       { background-image: url('images/MonHome.jpg');     width: 2542px; }
+#bg-morningStreet { background-image: url('images/LongLoad.jpg');    width: 3478px; }
+#bg-office        { background-image: url('images/Comp.jpg');        width: 1538px; }
+#bg-nightStreet   { background-image: url('images/NigLongLoad.jpg'); width: 3478px; }
+#bg-nightHome     { background-image: url('images/NigHome.jpg');     width: 2542px; }
+
+#player {
+    position: absolute; bottom: 100px;
+    width: 351px; height: 350px;
+    image-rendering: pixelated;
+    background-image: url('images/Player.png');
+    background-size: 1053px 700px;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+}
+#player[data-walking="true"] { animation: walk 0.45s steps(1) infinite; }
+#player[data-dir="left"]     { transform: scaleX(-1); }
+
+@keyframes walk {
+    0%   { background-position:    0     0; }
+    17%  { background-position: -351px   0; }
+    33%  { background-position: -702px   0; }
+    50%  { background-position:    0  -350px; }
+    67%  { background-position: -351px -350px; }
+    83%  { background-position: -702px -350px; }
+}
+
+#hud {
+    position: absolute; top: 25px; left: 28px;
+    color: #ffffff; font-size: 12px;
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    letter-spacing: 1px; text-shadow: 0 1px 4px #000; z-index: 105;
+}
+
+#hint {
+    position: absolute; bottom: 460px;
+    left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); color: #ffffff;
+    padding: 12px 28px; font-size: 11px;
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    letter-spacing: 2px; border: 2px solid #ffffff;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; white-space: nowrap; z-index: 10;
+}
+#hint.show { opacity: 1; }
+
+#caption {
+    position: absolute; bottom: 44px;
+    left: 50%; transform: translateX(-50%);
+    color: #dddddd; font-size: 20px;
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    letter-spacing: 2px; text-shadow: 0 1px 6px #000;
+    opacity: 0; transition: opacity 0.5s;
+    white-space: nowrap; z-index: 105;
+}
+#caption.show { opacity: 1; }
+
+/* ══ 업무 타이핑 미니게임 (컴퓨터 화면 느낌) ══ */
+#typingPanel {
+    position: absolute;
+    top: 64px; right: 64px;
+    width: 360px;
+    padding: 24px 28px;
+    background: #061008;
+    border: 3px solid #39ff88;
+    box-shadow: 0 0 24px rgba(57,255,136,0.45), inset 0 0 28px rgba(57,255,136,0.12);
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    color: #39ff88;
+    opacity: 0; transform: translateY(-12px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 20;
+}
+#typingPanel.show {
+    opacity: 1; transform: translateY(0);
+    pointer-events: all;
+    animation: monitorFlicker 4s steps(1) infinite;
+}
+@keyframes monitorFlicker {
+    0%, 96%, 100% { opacity: 1; }
+    97%            { opacity: 0.82; }
+}
+
+.typing-header {
+    font-size: 10px; letter-spacing: 2px;
+    color: #9affc4; text-align: center;
+    margin-bottom: 18px;
+}
+.typing-progress {
+    font-size: 10px; letter-spacing: 1px;
+    color: #2a9a5e; text-align: right;
+    margin-bottom: 22px;
+}
+.typing-word {
+    font-size: 24px; letter-spacing: 5px;
+    text-align: center; margin-bottom: 22px;
+    word-break: break-all;
+}
+.typing-word .typed   { color: #ffffff; text-shadow: 0 0 6px #39ff88; }
+.typing-word .pending { color: #1f6b3f; }
+.typing-hint {
+    font-size: 9px; letter-spacing: 2px;
+    color: #2a9a5e; text-align: center;
+}
+
+/* ══ 엔딩: 급여명세서(영수증)가 위에서 내려옴 ══ */
+#endingPanel {
+    position: absolute; inset: 0;
+    display: flex; justify-content: center;
+    z-index: 110;
+    pointer-events: none;
+}
+#receiptCard {
+    position: absolute;
+    top: -700px;
+    width: 361px; height: 640px;
+    background-image: url('images/Receipt.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    transition: top 1.6s ease-out;
+}
+#endingPanel.show #receiptCard { top: 40px; }
+
+/* 영수증 항목 줄 - 점선 위에 도트 폰트로 표시 */
+.receipt-row {
+    position: absolute;
+    left: 47px; width: 240px;
+    display: flex; justify-content: space-between;
+    font-family: 'Press Start 2P', 'Galmuri11', 'Courier New', monospace;
+    font-size: 15px;
+    color: #222222;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.receipt-row.show { opacity: 1; }
+.receipt-row.balance { color: #000000; } /* 잔액: 진한 검정 */
+.receipt-row.final {
+    justify-content: center;
+    font-size: 20px; letter-spacing: 2px;
+}
+
+/* 영수증 항목별 위치 (인라인 style 대신 클래스로 분리) */
+.receipt-row.row-1  { top: 213px; } /* + 월급 */
+.receipt-row.row-2  { top: 246px; } /* - 세금 */
+.receipt-row.row-3  { top: 281px; } /* - 월세 */
+.receipt-row.row-4  { top: 316px; } /* - 보험료 */
+.receipt-row.row-5  { top: 340px; } /* - 통신비 */
+.receipt-row.row-6  { top: 364px; } /* - 전기세 */
+.receipt-row.row-7  { top: 388px; } /* - 온기 국밥 */
+.receipt-row.row-8  { top: 412px; } /* - 디어브레드 */
+.receipt-row.row-9  { top: 436px; } /* 잔액 */
+.receipt-row.row-10 { top: 529px; } /* 파산하였습니다 */
